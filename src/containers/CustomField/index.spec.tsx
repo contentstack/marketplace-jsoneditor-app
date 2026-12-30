@@ -118,3 +118,17 @@ describe("SDK init", () => {
     expect(instances.length).toBe(0);
   });
 });
+
+// KNOWN BUG MKT-23244 (it.fails: passes while the bug exists; turn into it() when fixed). nothing stores the SDK for
+// useAnalytics, so no usage event is ever sent.
+it.fails("reports a successful load in production", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.resetModules();
+  const { default: Sdk } = await import("@contentstack/app-sdk");
+  const { default: ProdCustomField } = await import("./index");
+  const { sdk, setData } = makeSdk({ stored: [{ a: 1 }] });
+  vi.mocked(Sdk.init).mockResolvedValue(sdk as never);
+  render(<ProdCustomField />);
+  await vi.waitFor(() => expect(setData).toHaveBeenLastCalledWith([{ a: 1 }]));
+  await vi.waitFor(() => expect(sdk.pulse).toHaveBeenCalledWith("App Loaded Successfully", {}));
+});
