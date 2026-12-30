@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
@@ -15,6 +16,19 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['src/setupTests.ts'],
+    include: ['src/**/*.spec.{ts,tsx}'],
+    css: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.spec.{ts,tsx}', 'src/**/*.d.ts', 'src/setupTests.ts', 'src/test-utils/**', 'src/common/types/**'],
+      thresholds: { lines: 100, branches: 84, functions: 100, statements: 98 },
+    },
   },
   define: {
     '__APP_VERSION__': JSON.stringify(packageJson.version),
